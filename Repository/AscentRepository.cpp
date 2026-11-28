@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include "CouldNotOpenFileException.h"
 #include <sstream>
+
+#include "CouldNotSaveAscentException.h"
 #include "FileUtils.h"
 #include "InvalidWeatherException.h"
 
@@ -54,7 +56,7 @@ void AscentRepository::addAscent(const AscentLog& ascentLog) {
     file.close();
 
     if (!file) {
-        throw std::runtime_error("Could not save ascent");
+        throw CouldNotSaveAscentException();
     }
 
     storedAscents.push_back(ascentLog);

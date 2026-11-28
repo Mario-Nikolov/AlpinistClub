@@ -13,8 +13,8 @@ add_executable(AlpinistClub main.cpp
         Entity/Group.cpp
         Entity/AscentLog.cpp
         Entity/AscentLog.h
-        ClubManager.h
-        ClubManager.cpp
+        Service/ClubManager.h
+        Service/ClubManager.cpp
         Entity/Insurance.h
         Entity/Insurance.cpp
         Exceptions/InvalidInsuranceException.h
@@ -44,7 +44,12 @@ add_executable(AlpinistClub main.cpp
         Repository/InsuranceRepository.h
         Repository/InsuranceRepository.cpp
         Repository/AscentRepository.h
-        Repository/AscentRepository.cpp)
+        Repository/AscentRepository.cpp
+        UI/ConsoleUI.cpp
+        UI/ConsoleUI.h
+        Utils/InputUtils.cpp
+        Utils/InputUtils.h
+        Exceptions/CouldNotSaveAscentException.h)
 
 
 target_include_directories(AlpinistClub PRIVATE
@@ -53,4 +58,6 @@ target_include_directories(AlpinistClub PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/Repository
         ${CMAKE_CURRENT_SOURCE_DIR}/Exceptions
         ${CMAKE_CURRENT_SOURCE_DIR}/Utils
+        ${CMAKE_CURRENT_SOURCE_DIR}/Service
+        ${CMAKE_CURRENT_SOURCE_DIR}/UI
 )
