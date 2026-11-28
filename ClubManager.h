@@ -5,25 +5,28 @@
 #include <string>
 
 #include "ClimberRepository.h"
+#include "InsuranceRepository.h"
+#include "RouteRepository.h"
+#include <AscentRepository.h>
 #include "Entity/AscentLog.h"
 #include "Entity/ClimbingRoute.h"
 #include "Entity/Insurance.h"
 #include "Entity/Climber.h"
 
 class ClubManager {
-    std::vector<ClimbingRoute> routes;
+    RouteRepository routeRepository;
     ClimberRepository climberRepository;
-    std::deque<AscentLog> storedAscents;
-    std::vector<Insurance> insurances;
+    AscentRepository ascentRepository;
+    InsuranceRepository insuranceRepository;
 
 public:
     ClubManager();
 
     ClubManager(
-        const std::vector<ClimbingRoute>& routes,
+        const RouteRepository& routeRepository,
         const ClimberRepository& climberRepository,
-        const std::deque<AscentLog>& storedAscents,
-        const std::vector<Insurance>& insurances
+        const AscentRepository ascent_repository,
+        const InsuranceRepository& insuranceRepository
     );
 
     void addRoute(const ClimbingRoute& route);
@@ -63,7 +66,6 @@ public:
     void registerClimb(const ClimbingRoute& route,
                        const Climber& climber);
 
-    const std::vector<ClimbingRoute>& getRoutes() const;
     const std::vector<Climber>& getClimbers() const;
     const std::vector<Insurance>& getInsurances() const;
     const std::deque<AscentLog>& getStoredAscents() const;

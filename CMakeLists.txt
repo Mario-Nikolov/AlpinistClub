@@ -38,7 +38,14 @@ add_executable(AlpinistClub main.cpp
         Repository/ClimberRepository.h
         Repository/ClimberRepository.cpp
         Utils/FileUtils.h
-        Utils/FileUtils.cpp)
+        Utils/FileUtils.cpp
+        Repository/RouteRepository.h
+        Repository/RouteRepository.cpp
+        Repository/InsuranceRepository.h
+        Repository/InsuranceRepository.cpp
+        Repository/AscentRepository.h
+        Repository/AscentRepository.cpp)
+
 
 target_include_directories(AlpinistClub PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}

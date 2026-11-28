@@ -5,19 +5,8 @@
 
 #include "Exceptions/ClimberIdAlreadyExistsException.h"
 #include "Exceptions/CouldNotOpenFileException.h"
-#include "Exceptions/CouldNotSaveClimberException.h"
-#include "Exceptions/CouldNotSaveInsuranceException.h"
-#include "Exceptions/CouldNotSaveRouteException.h"
-#include "Exceptions/DuplicateInsuranceIdInFileException.h"
-#include "Exceptions/GroupExceptions.h"
 #include "Exceptions/InsufficientExperienceException.h"
-#include "Exceptions/InsuranceAlreadyExistsException.h"
 #include "Exceptions/InsuranceNotFoundException.h"
-#include "Exceptions/InvalidAscentException.h"
-#include "Exceptions/InvalidDifficultyException.h"
-#include "Exceptions/InvalidExperienceException.h"
-#include "Exceptions/InvalidFileDataException.h"
-#include "Exceptions/InvalidInsuranceDataException.h"
 #include "Exceptions/InvalidInsuranceException.h"
 #include "Exceptions/InvalidWeatherException.h"
 #include "FileUtils.h"
@@ -25,68 +14,34 @@
 ClubManager::ClubManager() = default;
 
 ClubManager::ClubManager(
-    const std::vector<ClimbingRoute>& routes,
+    const RouteRepository& routeRepository,
     const ClimberRepository& climberRepository,
-    const std::deque<AscentLog>& storedAscents,
-    const std::vector<Insurance>& insurances
+    const AscentRepository ascentRepository,
+    const InsuranceRepository& insuranceRepository
     ):
-    routes(routes),
+    routeRepository(routeRepository),
     climberRepository(climberRepository),
-    storedAscents(storedAscents),
-    insurances(insurances){}
-
-const std::vector<ClimbingRoute>& ClubManager::getRoutes() const {
-    return routes;
-}
+    ascentRepository(ascentRepository),
+    insuranceRepository(insuranceRepository){}
 
 const std::vector<Climber>& ClubManager::getClimbers() const {
     return climberRepository.getClimbers();
 }
 
-const std::deque<AscentLog>& ClubManager::getStoredAscents() const {
-    return storedAscents;
+const std::vector<Insurance>& ClubManager::getInsurances() const {
+    return insuranceRepository.getInsurances();
 }
 
-const std::vector<Insurance>& ClubManager::getInsurances() const {
-    return insurances;
+const std::deque<AscentLog>& ClubManager::getStoredAscents() const {
+    return ascentRepository.getStoredAscents();
 }
 
 bool ClubManager::ascentExists(int id) const {
-    for (const AscentLog& ascent : storedAscents) {
-        if (ascent.getId() == id) {
-            return true;
-        }
-    }
-
-    return false;
+    return ascentRepository.ascentExists(id);
 }
 
 void ClubManager::addRoute(const ClimbingRoute& route) {
-    std::ofstream file("routes.csv", std::ios::app);
-
-    if (!file.is_open()) {
-        throw CouldNotOpenFileException("routes.csv");
-    }
-
-    file << route.getName() << ","
-         << route.getMountain() << ","
-         << route.getAltitude() << ","
-         << route.getDifficulty() << ","
-         << route.getEstimatedDuration() << ","
-         << route.getRegion();
-
-    for (const std::string& item : route.getRequiredEquipment()) {
-        file << "," << item;
-    }
-
-    file << "\n";
-    file.flush();
-
-    if (!file) {
-        throw CouldNotSaveRouteException();
-    }
-
-    routes.push_back(route);
+    routeRepository.addRoute(route);
 
     std::cout << "The route " << route.getName()
               << " was saved!" << std::endl;
@@ -99,195 +54,21 @@ void ClubManager::addClimber(const Climber& climber) {
 }
 
 void ClubManager::addInsurance(const Insurance& insurance) {
-    for (const Insurance& existing : insurances) {
-        if (existing.getInsuranceId() == insurance.getInsuranceId()) {
-            throw InsuranceAlreadyExistsException();
-        }
-    }
-
-    std::ofstream file("insurances.csv", std::ios::app);
-
-    if (!file.is_open()) {
-        throw CouldNotOpenFileException("insurances.csv");
-    }
-
-    file << insurance.getInsuranceId() << ","
-         << insurance.getStartDate() << ","
-         << insurance.getExpiryDate() << "\n";
-
-    file.flush();
-
-    if (!file) {
-        throw CouldNotSaveInsuranceException();
-    }
-
-    insurances.push_back(insurance);
+    insuranceRepository.addInsurance(insurance);
 
     std::cout << "The insurance was saved!" << std::endl;
 }
 
 void ClubManager::loadData() {
-    routes.clear();
-    storedAscents.clear();
-    insurances.clear();
-
-    std::ifstream routesFile("routes.csv");
     std::string line;
 
-    if (routesFile.is_open()) {
-        while (std::getline(routesFile, line)) {
-            if (line.empty()) {
-                continue;
-            }
-
-            std::stringstream ss(line);
-
-            std::string name = readField(ss, ',');
-            std::string mountain = readField(ss, ',');
-            int altitude = std::stoi(readField(ss, ','));
-            int difficulty = std::stoi(readField(ss, ','));
-            double duration = std::stod(readField(ss, ','));
-            std::string region = readField(ss, ',');
-
-            if (difficulty < 1 || difficulty > 12) {
-                throw InvalidDifficultyException();
-            }
-
-            std::vector<std::string> equipment;
-            std::string item;
-
-            while (std::getline(ss, item, ',')) {
-                if (!item.empty()) {
-                    equipment.push_back(item);
-                }
-            }
-
-            routes.emplace_back(
-                name,
-                mountain,
-                altitude,
-                static_cast<Difficulty>(difficulty),
-                duration,
-                equipment,
-                region
-            );
-        }
-    }
+    routeRepository.loadFromFile();
 
     climberRepository.loadFromFile();
 
+    insuranceRepository.loadFromFile();
 
-    std::ifstream insuranceFile("insurances.csv");
-
-    if (insuranceFile.is_open()) {
-        while (std::getline(insuranceFile, line)) {
-            if (line.empty()) {
-                continue;
-            }
-
-            std::stringstream ss(line);
-
-            std::string id = readField(ss, ',');
-            std::string startDate = readField(ss, ',');
-
-            std::string expiryDate;
-
-            if (!std::getline(ss, expiryDate, ',') || expiryDate.empty()) {
-                throw InvalidInsuranceDataException();
-            }
-
-            Insurance insurance(
-                std::stoi(id),
-                startDate,
-                expiryDate
-            );
-
-            for (const Insurance& existing : insurances) {
-                if (existing.getInsuranceId() == insurance.getInsuranceId()) {
-                    throw DuplicateInsuranceIdInFileException();
-                }
-            }
-
-            insurances.push_back(insurance);
-        }
-    }
-
-    std::ifstream ascentsFile("ascents.csv");
-
-    if (ascentsFile.is_open()) {
-        while (std::getline(ascentsFile, line)) {
-
-            if (line.empty()) {
-                continue;
-            }
-
-            std::stringstream ss(line);
-
-            int id = std::stoi(readField(ss, ','));
-
-            std::string date = readField(ss, ',');
-
-            std::string routeName = readField(ss, ',');
-
-            const ClimbingRoute* route = findRouteByName(routeName);
-
-            if (route == nullptr) {
-                throw std::runtime_error("Route not found");
-            }
-
-            int weather = std::stoi(readField(ss, ','));
-
-            if (weather < 0 || weather > 5) {
-                throw InvalidWeatherException();
-            }
-
-            WeatherConditions weatherConditions =
-                static_cast<WeatherConditions>(weather);
-
-            int leaderId = std::stoi(readField(ss, ','));
-
-            const Climber* leader = findClimberById(leaderId);
-
-            if (leader == nullptr) {
-                throw std::runtime_error("Leader not found");
-            }
-
-            std::string climberData;
-
-            std::set<Climber> groupClimbers;
-
-            while (std::getline(ss, climberData, ',')) {
-
-                if (climberData.empty()) {
-                    continue;
-                }
-
-                int climberId = std::stoi(climberData);
-
-                const Climber* climber = findClimberById(climberId);
-
-                if (climber == nullptr) {
-                    throw std::runtime_error("Climber not found");
-                }
-
-                groupClimbers.insert(*climber);
-            }
-
-            Group group(*leader, groupClimbers);
-
-            AscentLog ascentLog;
-
-            ascentLog.setId(id);
-            ascentLog.setDate(date);
-            ascentLog.setClimbingRoute(*route);
-            ascentLog.setWeatherConditions(weatherConditions);
-            ascentLog.setGroup(group);
-
-            storedAscents.push_back(ascentLog);
-        }
-
-        ascentsFile.close();
-    }
+    ascentRepository.loadFromFile(routeRepository,climberRepository);
 }
 
 void ClubManager::printClimber( const Climber& climber) const {
@@ -337,11 +118,12 @@ void ClubManager::printRoute( const ClimbingRoute& route) const {
     std::cout << "\n----------------------------------------\n";
 }
 void ClubManager::printRoutes() const {
-    if (routes.empty()) {
+    if (routeRepository.getRoutes().empty()) {
         std::cout << "No routes found!\n";
         return;
     }
-    for (const ClimbingRoute& route : routes) {
+
+    for (const ClimbingRoute& route : routeRepository.getRoutes()) {
         printRoute(route);
     }
 }
@@ -379,7 +161,7 @@ void ClubManager::printAscentById(int id) const {
 }
 
 const AscentLog* ClubManager::findAscentById(int id) const {
-    for (const AscentLog& ascent : storedAscents) {
+    for (const AscentLog& ascent : ascentRepository.getStoredAscents()) {
         if (ascent.getId() == id) {
             return &ascent;
         }
@@ -425,37 +207,31 @@ bool ClubManager::checkInsurance(
     int insuranceId,
     const std::string& climbingDate) const {
 
-    for (const Insurance& insurance : insurances) {
-        if (insurance.getInsuranceId() == insuranceId) {
-            return insurance.isValid(climbingDate);
-        }
+    const Insurance* insurance =
+        insuranceRepository.findInsuranceById(insuranceId);
+
+    if (insurance == nullptr) {
+        return false;
     }
 
-    return false;
+    return insurance->isValid(climbingDate);
 }
 
 const ClimbingRoute* ClubManager::findRouteByName(
     const std::string& name) const {
 
-    for (const ClimbingRoute& route : routes) {
-
-        if (route.getName() == name) {
-            return &route;
-        }
-    }
-
-    return nullptr;
+    return routeRepository.findRouteByName(name);
 }
 
 Insurance ClubManager::checkInsurance(int insuranceId) const {
+    const Insurance* insurance =
+        insuranceRepository.findInsuranceById(insuranceId);
 
-    for (const Insurance& insurance : insurances) {
-        if (insurance.getInsuranceId() == insuranceId) {
-            return insurance;
-        }
+    if (insurance == nullptr) {
+        throw InsuranceNotFoundException();
     }
 
-    throw InsuranceNotFoundException();
+    return *insurance;
 }
 
 void ClubManager::saveClimbersToFile() const {
@@ -557,7 +333,7 @@ void ClubManager::registerClimb(
 
     int id = 1;
 
-    for (const AscentLog& ascent : storedAscents) {
+    for (const AscentLog& ascent : ascentRepository.getStoredAscents()) {
         if (ascent.getId() >= id) {
             id = ascent.getId() + 1;
         }
@@ -565,30 +341,7 @@ void ClubManager::registerClimb(
 
     ascentLog.setId(id);
 
-    std::ofstream file("ascents.csv", std::ios::app);
-
-    if (!file.is_open()) {
-        throw CouldNotOpenFileException("ascents.csv");
-    }
-
-    file << ascentLog.getId() << ","
-         << ascentLog.getDate() << ","
-         << route.getName() << ","
-         << static_cast<int>(weather) << ","
-         << climber.getClimberId();
-
-    for (const Climber& member : groupClimbers) {
-        file << "," << member.getClimberId();
-    }
-
-    file << "\n";
-    file.close();
-
-    if (!file) {
-        throw std::runtime_error("Could not save ascent");
-    }
-
-    storedAscents.push_back(ascentLog);
+    ascentRepository.addAscent(ascentLog);
 
     saveClimbersToFile();
 
