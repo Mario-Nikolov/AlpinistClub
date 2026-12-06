@@ -1,14 +1,9 @@
-#ifndef UNTITLED1_ASCENTLOG_H
-#define UNTITLED1_ASCENTLOG_H
-
-#endif //UNTITLED1_ASCENTLOG_H
-
-#pragma once
-
 #include <string>
 #include "ClimbingRoute.h"
 #include "Group.h"
 #include "enums.h"
+
+#pragma once
 
 class AscentLog {
     int id;

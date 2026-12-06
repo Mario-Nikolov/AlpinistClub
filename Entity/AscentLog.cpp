@@ -1,8 +1,6 @@
 #include "AscentLog.h"
 
-AscentLog::AscentLog()
-    : weatherConditions(WeatherConditions::SUNNY) {
-}
+AscentLog::AscentLog(){}
 AscentLog::AscentLog(
     int id,
     const std::string& date,

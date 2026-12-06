@@ -1,12 +1,3 @@
-//
-// Created by mario on 11/11/2026.
-//
-
-#ifndef UNTITLED1_GROUP_H
-#define UNTITLED1_GROUP_H
-
-#endif //UNTITLED1_GROUP_H
-
 #pragma once
 
 #include <set>

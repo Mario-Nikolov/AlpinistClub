@@ -33,7 +33,7 @@ const std::vector<ClimbingRoute>& ClubManager::getRoutes() const {
 const std::deque<AscentLog>& ClubManager::getStoredAscents() const {
     return ascentRepository.getStoredAscents();
 }
-
+    
 bool ClubManager::ascentExists(int id) const {
     return ascentRepository.ascentExists(id);
 }

@@ -8,8 +8,7 @@
 #include "FileUtils.h"
 #include "InvalidWeatherException.h"
 
-const std::deque<AscentLog>&
-AscentRepository::getStoredAscents() const {
+const std::deque<AscentLog>&AscentRepository::getStoredAscents() const {
     return storedAscents;
 }
 

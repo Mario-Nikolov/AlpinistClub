@@ -1,13 +1,6 @@
 //
 // Created by mario on 11/11/2026.
 //
-
-#ifndef UNTITLED1_CLIMBINGROUTE_H
-#define UNTITLED1_CLIMBINGROUTE_H
-
-#endif //UNTITLED1_CLIMBINGROUTE_H
-
-
 #pragma once
 
 #include <string>
