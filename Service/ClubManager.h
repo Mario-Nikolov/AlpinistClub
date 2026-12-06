@@ -36,18 +36,6 @@ public:
     void addInsurance(const Insurance& insurance);
 
     void loadData();
-
-    void printClimber( const Climber& climber) const ;
-
-    void printClimbers() const;
-
-    void printRoute( const ClimbingRoute& route) const;
-
-    void printRoutes() const;
-
-    void showClimberInfo(const Climber& climber) const;
-
-    void printAscentById(int id) const;
     
     void saveClimbersToFile() const;
 

@@ -6,7 +6,6 @@
 #include "RouteRepository.h"
 
 class AscentRepository {
-private:
     std::deque<AscentLog> storedAscents;
 
 public:

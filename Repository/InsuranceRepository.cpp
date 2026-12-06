@@ -8,8 +8,7 @@
 #include "InvalidInsuranceDataException.h"
 #include "DuplicateInsuranceIdInFileException.h"
 
-const std::vector<Insurance>&
-InsuranceRepository::getInsurances() const {
+const std::vector<Insurance>&InsuranceRepository::getInsurances() const {
     return insurances;
 }
 
